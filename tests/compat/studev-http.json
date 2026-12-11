@@ -1,0 +1,355 @@
+{
+  "sourceCommit": "abaf5bdc8858a3688b43b29d856641f3c6d18f5e",
+  "cases": [
+    {
+      "name": "catalog",
+      "method": "GET",
+      "path": "/collections",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store, private",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+        "content-type": "application/json; charset=utf-8",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff"
+      },
+      "body": {
+        "issuerOptions": [],
+        "viewer": null,
+        "serverTime": 1796976000000,
+        "organizations": [
+          {
+            "id": "student-development",
+            "name": "学生发展中心",
+            "parentId": null,
+            "kind": "club",
+            "publicRoster": true,
+            "order": 10,
+            "titles": [
+              "主席",
+              "执行主席",
+              "分管主席"
+            ],
+            "depth": 0,
+            "fullName": "学生发展中心"
+          },
+          {
+            "id": "student-development/operations",
+            "name": "运营支持部",
+            "parentId": "student-development",
+            "kind": "club",
+            "publicRoster": true,
+            "order": 20,
+            "titles": [
+              "部长",
+              "副部长",
+              "部员"
+            ],
+            "depth": 1,
+            "fullName": "学生发展中心 › 运营支持部"
+          },
+          {
+            "id": "student-development/yiban",
+            "name": "易班建设部",
+            "parentId": "student-development",
+            "kind": "club",
+            "publicRoster": true,
+            "order": 30,
+            "titles": [
+              "部长",
+              "副部长",
+              "部员"
+            ],
+            "depth": 1,
+            "fullName": "学生发展中心 › 易班建设部"
+          },
+          {
+            "id": "student-development/media",
+            "name": "媒体宣传部",
+            "parentId": "student-development",
+            "kind": "club",
+            "publicRoster": true,
+            "order": 40,
+            "titles": [
+              "部长",
+              "副部长",
+              "部员"
+            ],
+            "depth": 1,
+            "fullName": "学生发展中心 › 媒体宣传部"
+          },
+          {
+            "id": "student-development/mental-health",
+            "name": "心理工作部",
+            "parentId": "student-development",
+            "kind": "club",
+            "publicRoster": true,
+            "order": 50,
+            "titles": [
+              "部长",
+              "副部长",
+              "部员"
+            ],
+            "depth": 1,
+            "fullName": "学生发展中心 › 心理工作部"
+          }
+        ],
+        "items": []
+      }
+    },
+    {
+      "name": "organizations",
+      "method": "GET",
+      "path": "/organizations",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store, private",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+        "content-type": "application/json; charset=utf-8",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff"
+      },
+      "body": {
+        "items": [
+          {
+            "id": "student-development",
+            "name": "学生发展中心",
+            "parentId": null,
+            "kind": "club",
+            "publicRoster": true,
+            "order": 10,
+            "titles": [
+              "主席",
+              "执行主席",
+              "分管主席"
+            ],
+            "depth": 0,
+            "fullName": "学生发展中心"
+          },
+          {
+            "id": "student-development/operations",
+            "name": "运营支持部",
+            "parentId": "student-development",
+            "kind": "club",
+            "publicRoster": true,
+            "order": 20,
+            "titles": [
+              "部长",
+              "副部长",
+              "部员"
+            ],
+            "depth": 1,
+            "fullName": "学生发展中心 › 运营支持部"
+          },
+          {
+            "id": "student-development/yiban",
+            "name": "易班建设部",
+            "parentId": "student-development",
+            "kind": "club",
+            "publicRoster": true,
+            "order": 30,
+            "titles": [
+              "部长",
+              "副部长",
+              "部员"
+            ],
+            "depth": 1,
+            "fullName": "学生发展中心 › 易班建设部"
+          },
+          {
+            "id": "student-development/media",
+            "name": "媒体宣传部",
+            "parentId": "student-development",
+            "kind": "club",
+            "publicRoster": true,
+            "order": 40,
+            "titles": [
+              "部长",
+              "副部长",
+              "部员"
+            ],
+            "depth": 1,
+            "fullName": "学生发展中心 › 媒体宣传部"
+          },
+          {
+            "id": "student-development/mental-health",
+            "name": "心理工作部",
+            "parentId": "student-development",
+            "kind": "club",
+            "publicRoster": true,
+            "order": 50,
+            "titles": [
+              "部长",
+              "副部长",
+              "部员"
+            ],
+            "depth": 1,
+            "fullName": "学生发展中心 › 心理工作部"
+          }
+        ],
+        "academicYear": {
+          "id": "2026-2027",
+          "startsOn": "2026-08-01",
+          "endsBefore": "2027-08-01"
+        }
+      }
+    },
+    {
+      "name": "empty-roster",
+      "method": "GET",
+      "path": "/public/roster",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store, private",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+        "content-type": "application/json; charset=utf-8",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff"
+      },
+      "body": {
+        "view": "today",
+        "year": "2026-2027",
+        "years": [
+          "2026-2027"
+        ],
+        "today": "2026-12-11",
+        "totalCount": 0,
+        "activeCount": 0,
+        "groups": []
+      }
+    },
+    {
+      "name": "invalid-academic-year",
+      "method": "GET",
+      "path": "/public/roster?year=broken",
+      "status": 400,
+      "headers": {
+        "cache-control": "no-store, private",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+        "content-type": "application/json; charset=utf-8",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff"
+      },
+      "body": {
+        "error": {
+          "code": "INVALID_ACADEMIC_YEAR",
+          "message": "请选择有效的学年。"
+        }
+      }
+    },
+    {
+      "name": "requires-login",
+      "method": "GET",
+      "path": "/collections/mine",
+      "status": 401,
+      "headers": {
+        "cache-control": "no-store, private",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+        "content-type": "application/json; charset=utf-8",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff"
+      },
+      "body": {
+        "error": {
+          "code": "AUTH_REQUIRED",
+          "message": "请先登录。"
+        }
+      }
+    },
+    {
+      "name": "directory-requires-login",
+      "method": "GET",
+      "path": "/collections/people",
+      "status": 401,
+      "headers": {
+        "cache-control": "no-store, private",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+        "content-type": "application/json; charset=utf-8",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff"
+      },
+      "body": {
+        "error": {
+          "code": "AUTH_REQUIRED",
+          "message": "请先登录。"
+        }
+      }
+    },
+    {
+      "name": "missing-item",
+      "method": "GET",
+      "path": "/collections/items/does-not-exist",
+      "status": 404,
+      "headers": {
+        "cache-control": "no-store, private",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+        "content-type": "application/json; charset=utf-8",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff"
+      },
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "收集不存在。"
+        }
+      }
+    },
+    {
+      "name": "unavailable-route",
+      "method": "GET",
+      "path": "/collections/unknown",
+      "status": 404,
+      "headers": {
+        "cache-control": "no-store, private",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+        "content-type": "application/json; charset=utf-8",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff"
+      },
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "接口不存在。"
+        }
+      }
+    },
+    {
+      "name": "requires-login-to-create",
+      "method": "POST",
+      "path": "/collections/items",
+      "status": 401,
+      "headers": {
+        "cache-control": "no-store, private",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+        "content-type": "application/json; charset=utf-8",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff"
+      },
+      "body": {
+        "error": {
+          "code": "AUTH_REQUIRED",
+          "message": "请先登录。"
+        }
+      }
+    },
+    {
+      "name": "method-not-allowed",
+      "method": "PUT",
+      "path": "/collections",
+      "status": 405,
+      "headers": {
+        "cache-control": "no-store, private",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+        "content-type": "application/json; charset=utf-8",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff"
+      },
+      "body": {
+        "error": {
+          "code": "METHOD_NOT_ALLOWED",
+          "message": "不支持此请求方式。"
+        }
+      }
+    }
+  ]
+}
