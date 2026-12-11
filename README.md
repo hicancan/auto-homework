@@ -12,4 +12,12 @@
 
 本仓库不直接迁移 StuDev。兼容验证以固定的 StuDev 参考实现、独立测试向量和逐响应对照为准。
 
+## 从这里开始
+
+- [命令契约与五个宿主端口](contracts/v1/README.md) · [命令表片段](contracts/v1/commands.json)
+- [浏览器、边缘函数、CLI、Android 和 Windows 接入](bindings/README.md)
+- [StuDev 迁移与差异清单](docs/studev-migration.md)
+
+`cargo test --locked --workspace` 验证核心与契约。`tests/interop/run.sh --browser` 在安装绑定生成器后用同一夹具复跑多个宿主。测试不连接真实存储或邮件服务，也不能证明新宿主已替代 StuDev。
+
 许可：[AGPL-3.0](LICENSE)。
