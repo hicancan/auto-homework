@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/colligo-core"]
+resolver = "2"
