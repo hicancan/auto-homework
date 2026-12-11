@@ -186,6 +186,7 @@ pub struct Export {
 pub enum Error {
     InvalidOrganization,
     InvalidCollection,
+    InvalidTransition,
     InvalidRound,
     InvalidRoster,
     InvalidSchema,

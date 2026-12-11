@@ -403,3 +403,54 @@ fn duplicate_ids_rejected_in_round_overrides_but_equal_labels_do_not_merge_field
     assert_eq!(e.records[0].fields.len(), 2);
     assert_eq!(e.records[0].answers, a);
 }
+
+#[test]
+fn lifecycle_transitions_are_forward_only_and_retryable() {
+    use Status::{Closed, Draft, Published};
+    let states = [Draft, Published, Closed];
+    for from in &states {
+        let mut original = collection();
+        original.status = from.clone();
+        for to in &states {
+            let result = transition(&original, to.clone());
+            if from == to || matches!((from, to), (Draft, Published) | (Published, Closed)) {
+                let mut expected = original.clone();
+                expected.status = to.clone();
+                assert_eq!(result.unwrap(), expected);
+                assert_eq!(transition(&expected, to.clone()), Ok(expected));
+            } else {
+                assert_eq!(result, Err(Error::InvalidTransition));
+            }
+        }
+    }
+    assert_eq!(
+        serde_json::to_value(Error::InvalidTransition).unwrap(),
+        "INVALID_TRANSITION"
+    );
+}
+
+#[test]
+fn lifecycle_controls_new_writes_but_preserves_progress_and_exports() {
+    let mut draft = collection();
+    draft.status = Status::Draft;
+    assert_eq!(
+        submit(&draft, "first", "s", "a", 1, answer(json!("ok"))),
+        Err(Error::RoundClosed)
+    );
+    let published = transition(&draft, Status::Published).unwrap();
+    let records = [rec(&published, "s", "a", 1)];
+    let closed = transition(&published, Status::Closed).unwrap();
+    assert_eq!(
+        submit(&closed, "first", "t", "b", 2, answer(json!("ok"))),
+        Err(Error::RoundClosed)
+    );
+    assert_eq!(
+        export(&published, "first", &records).unwrap(),
+        export(&closed, "first", &records).unwrap()
+    );
+    draft.fields.clear();
+    assert_eq!(
+        transition(&draft, Status::Published),
+        Err(Error::InvalidSchema)
+    );
+}

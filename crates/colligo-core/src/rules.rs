@@ -50,6 +50,24 @@ pub fn deadline_reached(deadline_ms: Option<i64>, received_at_ms: i64) -> bool {
     deadline_ms.is_some_and(|d| received_at_ms >= d)
 }
 
+/// Advance the collection lifecycle without modifying any other fields.
+/// Repeating the current status is idempotent. The framework is responsible
+/// for authorization and conditional persistence of the returned snapshot.
+pub fn transition(collection: &Collection, next: Status) -> Result<Collection, Error> {
+    validate_collection(collection)?;
+    if collection.status != next
+        && !matches!(
+            (&collection.status, &next),
+            (Status::Draft, Status::Published) | (Status::Published, Status::Closed)
+        )
+    {
+        return Err(Error::InvalidTransition);
+    }
+    let mut result = collection.clone();
+    result.status = next;
+    Ok(result)
+}
+
 pub fn accepts_submissions(status: &Status, round: &Round, received_at_ms: i64) -> bool {
     *status == Status::Published
         && match round.policy {
