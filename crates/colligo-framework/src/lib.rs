@@ -189,6 +189,9 @@ impl Session {
                     .unwrap()
                     .to_owned()),
             },
+            // Once the store has acknowledged a durable commit, even a malformed
+            // receipt reply must not invite callers to repeat the submission.
+            _ if matches!(self.stage, Stage::Receipt) => self.finished_submission(false),
             _ => Err("INVALID_PORT_REPLY".into()),
         };
         self.update(out);

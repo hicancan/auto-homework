@@ -87,3 +87,25 @@ fn stale_reply_stops_the_session() {
     );
     assert_eq!(s.resume(r#"{"id":1,"status":"ok","value":null}"#), result);
 }
+
+#[test]
+fn malformed_receipt_reply_retains_the_committed_submission() {
+    let c = cases()
+        .into_iter()
+        .find(|c| c["title"] == "commit verified attachment then enqueue receipt")
+        .unwrap();
+    let mut s = Session::begin(&c["request"].to_string());
+    let fxs = c["effects"].as_array().unwrap();
+    for (i, fx) in fxs.iter().enumerate().take(fxs.len() - 1) {
+        s.resume(&json!({"id":i+1,"status":"ok","value":fx["value"]}).to_string());
+    }
+    assert_eq!(
+        serde_json::from_str::<Value>(&s.current()).unwrap()["effect"]["port"],
+        "mail"
+    );
+    let terminal: Value = serde_json::from_str(&s.resume("incomplete reply")).unwrap();
+    subset(
+        &terminal,
+        &json!({"status":"ok","value":{"submission":{"id":"s1"},"receiptQueued":false}}),
+    );
+}
