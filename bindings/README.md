@@ -43,3 +43,24 @@ host credentials. On all hosts use one Operation per request, read current,
 perform the requested port effect, resume with its ID, and release the handle
 at completion. See `contracts/v1/README.md` for trust/atomicity requirements.
 Generated bindings alone are not an on-device or UI acceptance test.
+
+### Managed-language conformance
+
+The conformance workflow compiles the **generated** Kotlin and C# against
+the same fixture as Rust/JS/Python. For a Linux JVM run, build as above and
+invoke `tests/interop/kotlin.sh` with `JNA_JAR`, `JSON_JAR`, `KOTLIN_STDLIB`
+and (if not in PATH) `KOTLINC`. CI pins Kotlin 2.2.21, JNA 5.17.0 and
+org.json 20250107. For local .NET 8:
+
+```sh
+# Set CS to the absolute path of the generated colligo_bindings.cs.
+dotnet build tests/interop/dotnet/Replay.csproj -o target/interop/dotnet -p:GeneratedBinding="$CS"
+cp target/release/libcolligo_bindings.so target/interop/dotnet/
+dotnet target/interop/dotnet/Replay.dll tests/interop/lifecycle.json target/interop/csharp.json
+python3 tests/interop/verify.py tests/interop/lifecycle.json target/interop/native.json target/interop/csharp.json
+```
+
+A desktop JVM or Linux .NET result tests the real language binding, not an
+Android installation or a Windows binary. The Windows CI job instead loads
+the Windows DLL. The Android CI job links the arm64 library; it does not
+claim to exercise an installed app.
