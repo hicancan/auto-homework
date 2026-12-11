@@ -1268,5 +1268,741 @@
       "status": "error",
       "code": "INVALID_REQUEST"
     }
+  },
+  {
+    "title": "publish a draft",
+    "request": {
+      "version": 1,
+      "command": {
+        "name": "collection.transition",
+        "organizationId": "club",
+        "collectionId": "lab",
+        "status": "published"
+      }
+    },
+    "effects": [
+      {
+        "port": "identity",
+        "method": "resolve",
+        "value": {
+          "personId": "alice",
+          "canSubmit": true,
+          "canManage": true
+        },
+        "check": {
+          "organizationId": "club"
+        }
+      },
+      {
+        "port": "records",
+        "method": "collection.get",
+        "value": {
+          "revision": "r7",
+          "collection": {
+            "id": "lab",
+            "organizationId": "club",
+            "title": "Weekly lab",
+            "fields": [
+              {
+                "id": "work",
+                "label": "Work",
+                "required": true,
+                "kind": {
+                  "type": "file",
+                  "maxFiles": 2,
+                  "maxFileBytes": 100
+                }
+              }
+            ],
+            "status": "draft",
+            "rounds": [
+              {
+                "id": "weekly",
+                "roster": {
+                  "mode": "selected",
+                  "members": [
+                    {
+                      "id": "alice",
+                      "name": "Alice"
+                    },
+                    {
+                      "id": "bob",
+                      "name": "Bob"
+                    }
+                  ]
+                },
+                "policy": "strict",
+                "deadlineMs": 10000
+              }
+            ]
+          }
+        },
+        "check": {
+          "organizationId": "club",
+          "collectionId": "lab"
+        }
+      },
+      {
+        "port": "records",
+        "method": "collection.setStatus",
+        "check": {
+          "organizationId": "club",
+          "collectionId": "lab",
+          "ifCollectionRevision": "r7",
+          "status": "published"
+        },
+        "value": null
+      }
+    ],
+    "expect": {
+      "status": "ok",
+      "value": {
+        "collection": {
+          "id": "lab",
+          "organizationId": "club",
+          "title": "Weekly lab",
+          "fields": [
+            {
+              "id": "work",
+              "label": "Work",
+              "required": true,
+              "kind": {
+                "type": "file",
+                "maxFiles": 2,
+                "maxFileBytes": 100
+              }
+            }
+          ],
+          "status": "published",
+          "rounds": [
+            {
+              "id": "weekly",
+              "roster": {
+                "mode": "selected",
+                "members": [
+                  {
+                    "id": "alice",
+                    "name": "Alice"
+                  },
+                  {
+                    "id": "bob",
+                    "name": "Bob"
+                  }
+                ]
+              },
+              "policy": "strict",
+              "deadlineMs": 10000
+            }
+          ]
+        },
+        "changed": true
+      }
+    }
+  },
+  {
+    "title": "close a published collection",
+    "request": {
+      "version": 1,
+      "command": {
+        "name": "collection.transition",
+        "organizationId": "club",
+        "collectionId": "lab",
+        "status": "closed"
+      }
+    },
+    "effects": [
+      {
+        "port": "identity",
+        "method": "resolve",
+        "value": {
+          "personId": "alice",
+          "canSubmit": true,
+          "canManage": true
+        },
+        "check": {
+          "organizationId": "club"
+        }
+      },
+      {
+        "port": "records",
+        "method": "collection.get",
+        "value": {
+          "revision": "r7",
+          "collection": {
+            "id": "lab",
+            "organizationId": "club",
+            "title": "Weekly lab",
+            "fields": [
+              {
+                "id": "work",
+                "label": "Work",
+                "required": true,
+                "kind": {
+                  "type": "file",
+                  "maxFiles": 2,
+                  "maxFileBytes": 100
+                }
+              }
+            ],
+            "status": "published",
+            "rounds": [
+              {
+                "id": "weekly",
+                "roster": {
+                  "mode": "selected",
+                  "members": [
+                    {
+                      "id": "alice",
+                      "name": "Alice"
+                    },
+                    {
+                      "id": "bob",
+                      "name": "Bob"
+                    }
+                  ]
+                },
+                "policy": "strict",
+                "deadlineMs": 10000
+              }
+            ]
+          }
+        },
+        "check": {
+          "organizationId": "club",
+          "collectionId": "lab"
+        }
+      },
+      {
+        "port": "records",
+        "method": "collection.setStatus",
+        "check": {
+          "organizationId": "club",
+          "collectionId": "lab",
+          "ifCollectionRevision": "r7",
+          "status": "closed"
+        },
+        "value": null
+      }
+    ],
+    "expect": {
+      "status": "ok",
+      "value": {
+        "collection": {
+          "id": "lab",
+          "organizationId": "club",
+          "title": "Weekly lab",
+          "fields": [
+            {
+              "id": "work",
+              "label": "Work",
+              "required": true,
+              "kind": {
+                "type": "file",
+                "maxFiles": 2,
+                "maxFileBytes": 100
+              }
+            }
+          ],
+          "status": "closed",
+          "rounds": [
+            {
+              "id": "weekly",
+              "roster": {
+                "mode": "selected",
+                "members": [
+                  {
+                    "id": "alice",
+                    "name": "Alice"
+                  },
+                  {
+                    "id": "bob",
+                    "name": "Bob"
+                  }
+                ]
+              },
+              "policy": "strict",
+              "deadlineMs": 10000
+            }
+          ]
+        },
+        "changed": true
+      }
+    }
+  },
+  {
+    "title": "retry current state without writing",
+    "request": {
+      "version": 1,
+      "command": {
+        "name": "collection.transition",
+        "organizationId": "club",
+        "collectionId": "lab",
+        "status": "closed"
+      }
+    },
+    "effects": [
+      {
+        "port": "identity",
+        "method": "resolve",
+        "value": {
+          "personId": "alice",
+          "canSubmit": true,
+          "canManage": true
+        },
+        "check": {
+          "organizationId": "club"
+        }
+      },
+      {
+        "port": "records",
+        "method": "collection.get",
+        "value": {
+          "revision": "r7",
+          "collection": {
+            "id": "lab",
+            "organizationId": "club",
+            "title": "Weekly lab",
+            "fields": [
+              {
+                "id": "work",
+                "label": "Work",
+                "required": true,
+                "kind": {
+                  "type": "file",
+                  "maxFiles": 2,
+                  "maxFileBytes": 100
+                }
+              }
+            ],
+            "status": "closed",
+            "rounds": [
+              {
+                "id": "weekly",
+                "roster": {
+                  "mode": "selected",
+                  "members": [
+                    {
+                      "id": "alice",
+                      "name": "Alice"
+                    },
+                    {
+                      "id": "bob",
+                      "name": "Bob"
+                    }
+                  ]
+                },
+                "policy": "strict",
+                "deadlineMs": 10000
+              }
+            ]
+          }
+        },
+        "check": {
+          "organizationId": "club",
+          "collectionId": "lab"
+        }
+      }
+    ],
+    "expect": {
+      "status": "ok",
+      "value": {
+        "collection": {
+          "id": "lab",
+          "organizationId": "club",
+          "title": "Weekly lab",
+          "fields": [
+            {
+              "id": "work",
+              "label": "Work",
+              "required": true,
+              "kind": {
+                "type": "file",
+                "maxFiles": 2,
+                "maxFileBytes": 100
+              }
+            }
+          ],
+          "status": "closed",
+          "rounds": [
+            {
+              "id": "weekly",
+              "roster": {
+                "mode": "selected",
+                "members": [
+                  {
+                    "id": "alice",
+                    "name": "Alice"
+                  },
+                  {
+                    "id": "bob",
+                    "name": "Bob"
+                  }
+                ]
+              },
+              "policy": "strict",
+              "deadlineMs": 10000
+            }
+          ]
+        },
+        "changed": false
+      }
+    }
+  },
+  {
+    "title": "do not skip publication",
+    "request": {
+      "version": 1,
+      "command": {
+        "name": "collection.transition",
+        "organizationId": "club",
+        "collectionId": "lab",
+        "status": "closed"
+      }
+    },
+    "effects": [
+      {
+        "port": "identity",
+        "method": "resolve",
+        "value": {
+          "personId": "alice",
+          "canSubmit": true,
+          "canManage": true
+        },
+        "check": {
+          "organizationId": "club"
+        }
+      },
+      {
+        "port": "records",
+        "method": "collection.get",
+        "value": {
+          "revision": "r7",
+          "collection": {
+            "id": "lab",
+            "organizationId": "club",
+            "title": "Weekly lab",
+            "fields": [
+              {
+                "id": "work",
+                "label": "Work",
+                "required": true,
+                "kind": {
+                  "type": "file",
+                  "maxFiles": 2,
+                  "maxFileBytes": 100
+                }
+              }
+            ],
+            "status": "draft",
+            "rounds": [
+              {
+                "id": "weekly",
+                "roster": {
+                  "mode": "selected",
+                  "members": [
+                    {
+                      "id": "alice",
+                      "name": "Alice"
+                    },
+                    {
+                      "id": "bob",
+                      "name": "Bob"
+                    }
+                  ]
+                },
+                "policy": "strict",
+                "deadlineMs": 10000
+              }
+            ]
+          }
+        },
+        "check": {
+          "organizationId": "club",
+          "collectionId": "lab"
+        }
+      }
+    ],
+    "expect": {
+      "status": "error",
+      "code": "INVALID_TRANSITION"
+    }
+  },
+  {
+    "title": "do not reopen a closed collection",
+    "request": {
+      "version": 1,
+      "command": {
+        "name": "collection.transition",
+        "organizationId": "club",
+        "collectionId": "lab",
+        "status": "published"
+      }
+    },
+    "effects": [
+      {
+        "port": "identity",
+        "method": "resolve",
+        "value": {
+          "personId": "alice",
+          "canSubmit": true,
+          "canManage": true
+        },
+        "check": {
+          "organizationId": "club"
+        }
+      },
+      {
+        "port": "records",
+        "method": "collection.get",
+        "value": {
+          "revision": "r7",
+          "collection": {
+            "id": "lab",
+            "organizationId": "club",
+            "title": "Weekly lab",
+            "fields": [
+              {
+                "id": "work",
+                "label": "Work",
+                "required": true,
+                "kind": {
+                  "type": "file",
+                  "maxFiles": 2,
+                  "maxFileBytes": 100
+                }
+              }
+            ],
+            "status": "closed",
+            "rounds": [
+              {
+                "id": "weekly",
+                "roster": {
+                  "mode": "selected",
+                  "members": [
+                    {
+                      "id": "alice",
+                      "name": "Alice"
+                    },
+                    {
+                      "id": "bob",
+                      "name": "Bob"
+                    }
+                  ]
+                },
+                "policy": "strict",
+                "deadlineMs": 10000
+              }
+            ]
+          }
+        },
+        "check": {
+          "organizationId": "club",
+          "collectionId": "lab"
+        }
+      }
+    ],
+    "expect": {
+      "status": "error",
+      "code": "INVALID_TRANSITION"
+    }
+  },
+  {
+    "title": "reject a stale collection write",
+    "request": {
+      "version": 1,
+      "command": {
+        "name": "collection.transition",
+        "organizationId": "club",
+        "collectionId": "lab",
+        "status": "published"
+      }
+    },
+    "effects": [
+      {
+        "port": "identity",
+        "method": "resolve",
+        "value": {
+          "personId": "alice",
+          "canSubmit": true,
+          "canManage": true
+        },
+        "check": {
+          "organizationId": "club"
+        }
+      },
+      {
+        "port": "records",
+        "method": "collection.get",
+        "value": {
+          "revision": "r7",
+          "collection": {
+            "id": "lab",
+            "organizationId": "club",
+            "title": "Weekly lab",
+            "fields": [
+              {
+                "id": "work",
+                "label": "Work",
+                "required": true,
+                "kind": {
+                  "type": "file",
+                  "maxFiles": 2,
+                  "maxFileBytes": 100
+                }
+              }
+            ],
+            "status": "draft",
+            "rounds": [
+              {
+                "id": "weekly",
+                "roster": {
+                  "mode": "selected",
+                  "members": [
+                    {
+                      "id": "alice",
+                      "name": "Alice"
+                    },
+                    {
+                      "id": "bob",
+                      "name": "Bob"
+                    }
+                  ]
+                },
+                "policy": "strict",
+                "deadlineMs": 10000
+              }
+            ]
+          }
+        },
+        "check": {
+          "organizationId": "club",
+          "collectionId": "lab"
+        }
+      },
+      {
+        "port": "records",
+        "method": "collection.setStatus",
+        "check": {
+          "organizationId": "club",
+          "collectionId": "lab",
+          "ifCollectionRevision": "r7",
+          "status": "published"
+        },
+        "error": "CONFLICT"
+      }
+    ],
+    "expect": {
+      "status": "error",
+      "code": "CONFLICT"
+    }
+  },
+  {
+    "title": "deny transition from participant",
+    "request": {
+      "version": 1,
+      "command": {
+        "name": "collection.transition",
+        "organizationId": "club",
+        "collectionId": "lab",
+        "status": "published"
+      }
+    },
+    "effects": [
+      {
+        "port": "identity",
+        "method": "resolve",
+        "value": {
+          "personId": "alice",
+          "canSubmit": true,
+          "canManage": false
+        },
+        "check": {
+          "organizationId": "club"
+        }
+      }
+    ],
+    "expect": {
+      "status": "error",
+      "code": "FORBIDDEN"
+    }
+  },
+  {
+    "title": "reject a cross-organization transition",
+    "request": {
+      "version": 1,
+      "command": {
+        "name": "collection.transition",
+        "organizationId": "club",
+        "collectionId": "lab",
+        "status": "published"
+      }
+    },
+    "effects": [
+      {
+        "port": "identity",
+        "method": "resolve",
+        "value": {
+          "personId": "alice",
+          "canSubmit": true,
+          "canManage": true
+        },
+        "check": {
+          "organizationId": "club"
+        }
+      },
+      {
+        "port": "records",
+        "method": "collection.get",
+        "value": {
+          "revision": "r7",
+          "collection": {
+            "id": "lab",
+            "organizationId": "another",
+            "title": "Weekly lab",
+            "fields": [
+              {
+                "id": "work",
+                "label": "Work",
+                "required": true,
+                "kind": {
+                  "type": "file",
+                  "maxFiles": 2,
+                  "maxFileBytes": 100
+                }
+              }
+            ],
+            "status": "draft",
+            "rounds": [
+              {
+                "id": "weekly",
+                "roster": {
+                  "mode": "selected",
+                  "members": [
+                    {
+                      "id": "alice",
+                      "name": "Alice"
+                    },
+                    {
+                      "id": "bob",
+                      "name": "Bob"
+                    }
+                  ]
+                },
+                "policy": "strict",
+                "deadlineMs": 10000
+              }
+            ]
+          }
+        },
+        "check": {
+          "organizationId": "club",
+          "collectionId": "lab"
+        }
+      }
+    ],
+    "expect": {
+      "status": "error",
+      "code": "INVALID_PORT_REPLY"
+    }
   }
 ]

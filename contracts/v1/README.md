@@ -19,6 +19,7 @@ authority. Changes requiring different semantics get another contract version.
 | --- | --- | --- |
 | `organization.create` | `organization: {id,name}` | validated organization |
 | `collection.create` | `collection`: core Collection (fields, status, rounds and roster) | validated collection |
+| `collection.transition` | `organizationId, collectionId, status` | `{collection,changed}`; publish draft or close published collection |
 | `submission.submit` | `organizationId, collectionId, roundId, submissionId, answers`; optional `receipt` boolean, default false | `{submission,receiptQueued}` |
 | `collection.progress` | `organizationId, collectionId, roundId` | counts and ordered missing members |
 | `collection.export` | same three IDs | deterministic, lossless domain export, not a ZIP/XLSX |
@@ -59,10 +60,17 @@ role booleans, object ownership result, timestamp, or completed workflow.
 | records / organization.insert | `{organization} → null` | Create only, unique organization ID; conflict never overwrites. |
 | records / collection.insert | `{collection} → null` | Existing authorized organization, unique collection ID in scope; no upsert. |
 | records / collection.get | `{organizationId,collectionId} → {revision,collection}` | Read the requested scoped collection and its opaque nonempty version. Framework rejects mismatched IDs. |
+| records / collection.setStatus | `{organizationId,collectionId,ifCollectionRevision,status} → null` | Atomically compare the scoped revision and active management grant; write only the status, bump the revision or return CONFLICT. Never blindly upsert/overwrite. |
 | records / submission.list | `{organizationId,collectionId,roundId,ifCollectionRevision} → Submission[]` | All matching round records from a consistent snapshot; signal CONFLICT for a changed collection revision. Not a paginated prefix. |
 | objects / inspectOwned | `{organizationId,collectionId,personId,objectIds} → {objectId:byteCount,...}` | Verify every immutable, finalized object is owned/usable by that caller **in this scope**; return measured sizes, never client metadata. Omitted/extra keys or mismatched byte counts fail closed. |
 | records / submission.insert | `{organizationId,ifCollectionRevision,submission} → null` | Atomically check identity/scope, expected collection revision, finalized objects and uniqueness of submission ID, then durably insert. Refuse conflicting ID reuse, stale form/role, rollback or ambiguous write. Never overwrite someone else's record. |
 | mail / enqueueReceiptOnce | `{organizationId,collectionId,roundId,submissionId,personId} → null` | Optional post-commit effect; resolve recipient through trusted identity, dedupe by scoped submission ID; return success for durable enqueue, **not** proof of email delivery. |
+
+A transition advances draft → published → closed by exactly one step. Asking
+for the current state is an idempotent read (`changed:false`, no write).
+A stale write returns CONFLICT; there is no silent retry. To retry, send a
+new command, allowing fresh authorization and a fresh snapshot. Skips,
+backward transitions and attempts to reopen a closed collection are invalid.
 
 Permitted port error codes: `NOT_FOUND, FORBIDDEN, CONFLICT, UNAVAILABLE`.
 Domain failures use the core's upper snake case error enum. Protocol failures:

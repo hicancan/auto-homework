@@ -23,6 +23,12 @@ enum Command {
     Organization { organization: core::Organization },
     #[serde(rename = "collection.create")]
     Create { collection: core::Collection },
+    #[serde(rename = "collection.transition")]
+    Transition {
+        organization_id: String,
+        collection_id: String,
+        status: core::Status,
+    },
     #[serde(rename = "submission.submit")]
     Submit {
         organization_id: String,
@@ -54,6 +60,9 @@ impl Command {
             Self::Submit {
                 organization_id, ..
             }
+            | Self::Transition {
+                organization_id, ..
+            }
             | Self::Progress {
                 organization_id, ..
             }
@@ -65,6 +74,7 @@ impl Command {
     fn collection_id(&self) -> Option<&str> {
         match self {
             Self::Submit { collection_id, .. }
+            | Self::Transition { collection_id, .. }
             | Self::Progress { collection_id, .. }
             | Self::Export { collection_id, .. } => Some(collection_id),
             _ => None,
@@ -115,6 +125,7 @@ enum Stage {
     Clock,
     Collection,
     Objects,
+    Transition,
     Commit,
     Receipt,
     Scan,
@@ -323,6 +334,17 @@ impl Session {
                 self.snapshot = Some(s);
                 let snap = self.snapshot.as_ref().unwrap();
                 match cmd{
+                    Command::Transition {status,..} => {
+                        let next = core::transition(&snap.collection,status.clone()).map_err(code)?;
+                        if next.status == snap.collection.status {
+                            return self.done(json!({"collection":next,"changed":false}));
+                        }
+                        let args = json!({"organizationId":next.organization_id,"collectionId":next.id,
+                            "ifCollectionRevision":snap.revision,"status":next.status});
+                        // Retain the exact candidate until a scoped CAS acknowledges it.
+                        self.snapshot.as_mut().unwrap().collection=next;
+                        self.effect(Stage::Transition,"records","collection.setStatus",args)
+                    }
                     Command::Submit{round_id,submission_id,answers,..}=>{
                         let r=core::submit(&snap.collection,round_id,submission_id,&self.person,self.time,answers.clone()).map_err(code)?;
                         for f in &r.fields {
@@ -346,6 +368,12 @@ impl Session {
                     }
                     _=>unreachable!()
                 }
+            }
+            Stage::Transition => {
+                unit(&value)?;
+                self.done(
+                    json!({"collection":self.snapshot.as_ref().unwrap().collection,"changed":true}),
+                )
             }
             Stage::Objects => {
                 let seen: BTreeMap<String, u64> =

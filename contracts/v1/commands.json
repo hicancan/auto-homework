@@ -6,6 +6,7 @@
   "commands": [
     {"path":["organization","create"],"name":"organization.create","required":["organization"],"access":"manage","mutates":true},
     {"path":["collection","create"],"name":"collection.create","required":["collection"],"access":"manage","mutates":true},
+    {"path":["collection","transition"],"name":"collection.transition","required":["organizationId","collectionId","status"],"access":"manage","mutates":true},
     {"path":["submission","submit"],"name":"submission.submit","required":["organizationId","collectionId","roundId","submissionId","answers"],"optional":["receipt"],"access":"submit","mutates":true},
     {"path":["collection","progress"],"name":"collection.progress","required":["organizationId","collectionId","roundId"],"access":"manage","mutates":false},
     {"path":["collection","export"],"name":"collection.export","required":["organizationId","collectionId","roundId"],"access":"manage","mutates":false}
