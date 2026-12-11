@@ -1,0 +1,26 @@
+[package]
+name = "colligo-bindings"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+description = "WASM and UniFFI entry points for the shared Colligo command contract"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+colligo-framework = { path = "../colligo-framework" }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+uniffi = "0.31"
+
+[features]
+binding-generator = ["uniffi/cli"]
+
+[[bin]]
+name = "colligo-bindgen"
+path = "src/bin/bindgen.rs"
+required-features = ["binding-generator"]

@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Colligo · contract replay</title>
+<style>
+*{box-sizing:border-box}body{margin:48px;background:#f6f5f1;color:#152e2b;font:16px system-ui}header{border-bottom:2px solid #294d49;margin-bottom:18px}h1{margin:8px 0;font-size:36px}p{margin:10px 0 20px}.eyebrow{letter-spacing:.12em;font-size:12px}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:6px 9px;border-bottom:1px solid #d9dbd4}.ok{color:#17594b}footer{margin-top:15px;font-size:13px}#verdict{display:none}body[data-verified] #verdict{display:inline}
+</style><body><header><span class="eyebrow">COLLIGO / CONTRACT v1</span><h1>Collection lifecycle replay</h1><p>One Rust interpreter, two browser contexts. Deterministic host-port fixtures.</p></header>
+<table><thead><tr><th>Scenario</th><th>Port effects</th><th>Page</th><th>Worker</th></tr></thead><tbody></tbody></table>
+<footer id="verdict">Verified against the native Rust transcript. This is an adapter test, not a production deployment.</footer>
+<script type="module">
+import {run} from "./browser.mjs";
+const cases=await(await fetch("./lifecycle.json")).json();
+const rows=cases.map(c=>{const tr=document.createElement("tr");for(const s of [c.title,c.effects.length,"",""]){const td=tr.insertCell();td.textContent=s;}document.querySelector("tbody").append(tr);return tr});
+window.runInterop=async(kind)=>{
+ const traces=kind==="page"?await run():await new Promise((resolve,reject)=>{const w=new Worker("./worker.mjs",{type:"module"});w.onmessage=e=>{w.terminate();e.data.error?reject(Error(e.data.error)):resolve(e.data.traces)};w.onerror=reject});
+ traces.forEach((t,i)=>{const td=rows[i].cells[kind==="page"?2:3];td.textContent=t.at(-1).status==="ok"?"OK":t.at(-1).code;td.className="ok"});return traces;
+};
+</script></body></html>

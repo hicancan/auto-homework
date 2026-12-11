@@ -1,3 +1,3 @@
 [workspace]
-members = ["crates/colligo-core", "crates/colligo-framework"]
+members = ["crates/colligo-core", "crates/colligo-framework", "crates/colligo-bindings"]
 resolver = "2"
