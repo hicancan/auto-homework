@@ -49,10 +49,13 @@ pub struct Collection {
     pub rounds: Vec<Round>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Round {
     pub id: String,
+    /// Omitted rounds inherit the collection's default form.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Vec<Field>>,
     pub roster: Roster,
     pub deadline_ms: Option<i64>,
     pub policy: Policy,
@@ -141,6 +144,10 @@ pub struct Submission {
     pub late: bool,
     pub state: SubmissionState,
     pub review: Review,
+    /// Actual schema used to validate this record. Empty means unavailable for
+    /// imported legacy data; never fill it from the current form on export.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fields: Vec<Field>,
     pub answers: Answers,
 }
 

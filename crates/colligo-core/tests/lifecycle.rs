@@ -18,6 +18,7 @@ fn collection() -> Collection {
     let fields = vec![field(FieldKind::Text { max_length: 10 })];
     let rounds = vec![
         Round {
+            fields: None,
             id: "first".into(),
             roster: Roster::Selected {
                 members: vec![member("b"), member("a"), member("c")],
@@ -26,6 +27,7 @@ fn collection() -> Collection {
             policy: Policy::AllowLate,
         },
         Round {
+            fields: None,
             id: "next".into(),
             roster: Roster::Open,
             deadline_ms: None,
@@ -344,4 +346,60 @@ fn wire_shapes_are_stable_and_round_trip() {
         serde_json::to_value(Error::NotInRoster).unwrap(),
         "NOT_IN_ROSTER"
     );
+}
+
+#[test]
+fn round_form_overrides_and_export_preserves_each_submission_schema() {
+    let mut c = collection();
+    let old = rec(&c, "older", "a", 0);
+    let mut current = field(FieldKind::Number {
+        min: Some(0.),
+        max: None,
+    });
+    current.label = "Quantity".into();
+    c.rounds[0].fields = Some(vec![current.clone()]);
+    assert_eq!(
+        submit(&c, "first", "invalid", "b", 1, answer(json!("yes"))),
+        Err(Error::InvalidAnswers)
+    );
+    let new = submit(&c, "first", "newer", "b", 1, answer(json!(12))).unwrap();
+    // Round two still validates against the default schema.
+    assert!(submit(&c, "next", "other", "z", 1, answer(json!("yes"))).is_ok());
+    let e = export(&c, "first", &[old.clone(), new.clone()]).unwrap();
+    assert_eq!(e.fields, vec![current]);
+    assert_eq!(e.records, vec![old, new]);
+    assert_eq!(e.records[0].fields[0].label, "Question");
+    assert_eq!(e.records[1].fields[0].label, "Quantity");
+    assert_eq!(e.records[0].answers["answer"], "yes");
+    assert_eq!(e.records[1].answers["answer"], 12);
+}
+#[test]
+fn exported_legacy_record_without_a_schema_is_not_mislabeled_with_current_fields() {
+    let c = collection();
+    let record = rec(&c, "old", "a", 1);
+    let mut wire = serde_json::to_value(record).unwrap();
+    wire.as_object_mut().unwrap().remove("fields");
+    let imported: Submission = serde_json::from_value(wire).unwrap();
+    let e = export(&c, "first", &[imported]).unwrap();
+    assert!(!e.fields.is_empty());
+    assert!(e.records[0].fields.is_empty());
+    assert!(serde_json::to_value(&e).unwrap()["records"][0]
+        .get("fields")
+        .is_none());
+}
+#[test]
+fn duplicate_ids_rejected_in_round_overrides_but_equal_labels_do_not_merge_fields() {
+    let mut c = collection();
+    let mut one = field(FieldKind::Text { max_length: 20 });
+    let mut two = one.clone();
+    c.rounds[0].fields = Some(vec![one.clone(), two.clone()]);
+    assert_eq!(validate_collection(&c), Err(Error::InvalidSchema));
+    one.id = "left".into();
+    two.id = "right".into();
+    c.rounds[0].fields = Some(vec![one, two]);
+    let a = Answers::from([("left".into(), json!("x")), ("right".into(), json!("y"))]);
+    let r = submit(&c, "first", "s", "a", 1, a.clone()).unwrap();
+    let e = export(&c, "first", &[r]).unwrap();
+    assert_eq!(e.records[0].fields.len(), 2);
+    assert_eq!(e.records[0].answers, a);
 }

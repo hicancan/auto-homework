@@ -27,35 +27,14 @@ pub fn validate_collection(collection: &Collection) -> Result<(), Error> {
     if !id(&collection.id) || !id(&collection.organization_id) || !named(&collection.title) {
         return Err(Error::InvalidCollection);
     }
-    if collection.fields.is_empty()
-        || !unique(collection.fields.iter().map(|field| field.id.as_str()))
-    {
-        return Err(Error::InvalidSchema);
-    }
-    for field in &collection.fields {
-        let valid = match &field.kind {
-            FieldKind::Text { max_length } | FieldKind::Textarea { max_length } => *max_length > 0,
-            FieldKind::Number { min, max } => {
-                min.iter().chain(max).all(|v| v.is_finite())
-                    && !matches!((min,max),(Some(a),Some(b)) if a > b)
-            }
-            FieldKind::Select { options } | FieldKind::Checkbox { options } => {
-                !options.is_empty() && unique(options.iter().map(String::as_str))
-            }
-            FieldKind::File {
-                max_files,
-                max_file_bytes,
-            } => *max_files > 0 && *max_file_bytes > 0,
-            FieldKind::Date => true,
-        };
-        if !named(&field.label) || !valid {
-            return Err(Error::InvalidSchema);
-        }
-    }
+    validate_fields(&collection.fields)?;
     if collection.rounds.is_empty() || !unique(collection.rounds.iter().map(|r| r.id.as_str())) {
         return Err(Error::InvalidRound);
     }
     for round in &collection.rounds {
+        if let Some(fields) = &round.fields {
+            validate_fields(fields)?;
+        }
         if let Roster::Selected { members } = &round.roster {
             if !unique(members.iter().map(|member| member.id.as_str()))
                 || members.iter().any(|member| !named(&member.name))
@@ -187,11 +166,11 @@ pub fn submit(
     if matches!(&r.roster, Roster::Selected{members} if !members.iter().any(|m| m.id==person_id)) {
         return Err(Error::NotInRoster);
     }
+    let fields = r.fields.as_deref().unwrap_or(&collection.fields);
     if answers
         .keys()
-        .any(|key| !collection.fields.iter().any(|field| &field.id == key))
-        || collection
-            .fields
+        .any(|key| !fields.iter().any(|field| &field.id == key))
+        || fields
             .iter()
             .any(|field| !answer_valid(field, answers.get(&field.id)))
     {
@@ -206,6 +185,7 @@ pub fn submit(
         late: deadline_reached(r.deadline_ms, received_at_ms),
         state: SubmissionState::Committed,
         review: Review::Pending,
+        fields: fields.to_vec(),
         answers,
     })
 }
@@ -296,8 +276,35 @@ pub fn export(
         organization_id: collection.organization_id.clone(),
         collection_id: collection.id.clone(),
         round_id: r.id.clone(),
-        fields: collection.fields.clone(),
+        fields: r.fields.as_deref().unwrap_or(&collection.fields).to_vec(),
         progress: summarize(r, &entries),
         records: entries.into_iter().cloned().collect(),
     })
+}
+
+fn validate_fields(fields: &[Field]) -> Result<(), Error> {
+    if fields.is_empty() || !unique(fields.iter().map(|field| field.id.as_str())) {
+        return Err(Error::InvalidSchema);
+    }
+    for field in fields {
+        let valid = match &field.kind {
+            FieldKind::Text { max_length } | FieldKind::Textarea { max_length } => *max_length > 0,
+            FieldKind::Number { min, max } => {
+                min.iter().chain(max).all(|v| v.is_finite())
+                    && !matches!((min,max),(Some(a),Some(b)) if a > b)
+            }
+            FieldKind::Select { options } | FieldKind::Checkbox { options } => {
+                !options.is_empty() && unique(options.iter().map(String::as_str))
+            }
+            FieldKind::File {
+                max_files,
+                max_file_bytes,
+            } => *max_files > 0 && *max_file_bytes > 0,
+            FieldKind::Date => true,
+        };
+        if !named(&field.label) || !valid {
+            return Err(Error::InvalidSchema);
+        }
+    }
+    Ok(())
 }
