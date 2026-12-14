@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Colligo · 收集框架</title>
+<style>
+  :root { --ink:#183c34; --paper:#f6f7f0; --muted:#50665f; --link:#096457; --line:#c8d7cf }
+  @media(prefers-color-scheme:dark) {
+    :root { --ink:#e4f1ea; --paper:#11251f; --muted:#b2cac0; --link:#8edac1; --line:#35564b }
+  }
+  * { box-sizing:border-box }
+  body { margin:auto; max-width:48rem; padding:clamp(1.4rem,5vw,4rem); background:var(--paper); color:var(--ink);
+    font:1rem/1.8 system-ui,"Microsoft YaHei",sans-serif; text-wrap:pretty }
+  h1 { font:600 clamp(3.3rem,11vw,5.5rem)/1.1 Georgia,serif; letter-spacing:-.055em; margin:10vh 0 .3em }
+  h2 { font-size:1.2rem; margin:0 0 .55rem }
+  p { margin:0; color:var(--muted) }
+  header p { font-size:1.15em }
+  section,footer { border-top:1px solid var(--line); margin-top:2.25rem; padding-top:1.7rem }
+  a { color:var(--link); font-weight:600; text-underline-offset:.25em }
+  nav { display:flex; gap:.75em 1.6em; flex-wrap:wrap; margin-top:1.25rem }
+  footer { font-size:.9em; color:var(--muted) }
+</style>
+<main>
+  <header>
+    <h1>Colligo</h1>
+    <p>给组织使用的开源收集框架。按轮次接收提交，按名单核对进度。</p>
+  </header>
+  <section>
+    <h2>原收集表追踪看板已下线</h2>
+    <p>这里不再提供个人提交记录或班级名单。查询课程作业请联系对应课程的老师。南邮学生发展中心的活动收集请前往 <a href="https://studev.cn/forms/">StuDev 收集</a>。</p>
+  </section>
+  <section>
+    <h2>接入自己的应用</h2>
+    <p>已有表单可以单独使用截止时间、答案校验和进度统计。要管理整个收集过程，可以接入组织、收集、提交和导出命令。身份和数据始终由你的应用管理。</p>
+    <nav aria-label="开发资源">
+      <a href="https://github.com/hicancan/colligo">源代码</a>
+      <a href="https://github.com/hicancan/colligo/tree/main/bindings">接入指南</a>
+      <a href="https://github.com/hicancan/colligo/tree/main/contracts/v1">命令契约</a>
+    </nav>
+  </section>
+</main>
+<footer>Colligo · AGPL-3.0</footer>
+</html>
