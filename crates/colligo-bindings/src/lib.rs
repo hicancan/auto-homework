@@ -1,7 +1,11 @@
 //! Thin foreign-language handles. No organization or collection rules here.
+#[cfg(target_arch = "wasm32")]
+mod rules;
+
+#[cfg(feature = "commands")]
 use colligo_framework::{Session, COMMANDS};
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", feature = "commands"))]
 mod web {
     use super::*;
     use wasm_bindgen::prelude::*;
@@ -26,9 +30,9 @@ mod web {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(not(target_arch = "wasm32"), feature = "commands"))]
 uniffi::setup_scaffolding!();
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(not(target_arch = "wasm32"), feature = "commands"))]
 mod native {
     use super::*;
     use std::sync::{Arc, Mutex};

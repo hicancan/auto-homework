@@ -69,11 +69,20 @@ pub fn transition(collection: &Collection, next: Status) -> Result<Collection, E
 }
 
 pub fn accepts_submissions(status: &Status, round: &Round, received_at_ms: i64) -> bool {
+    accepts_at(status, &round.policy, round.deadline_ms, received_at_ms)
+}
+
+pub fn accepts_at(
+    status: &Status,
+    policy: &Policy,
+    deadline_ms: Option<i64>,
+    received_at_ms: i64,
+) -> bool {
     *status == Status::Published
-        && match round.policy {
+        && match policy {
             Policy::Closed => false,
             Policy::AllowLate => true,
-            Policy::Strict => !deadline_reached(round.deadline_ms, received_at_ms),
+            Policy::Strict => !deadline_reached(deadline_ms, received_at_ms),
         }
 }
 
@@ -111,7 +120,7 @@ fn valid_date(date: &str) -> bool {
     (1..=days).contains(&d)
 }
 
-fn answer_valid(field: &Field, value: Option<&Value>) -> bool {
+pub fn answer_valid(field: &Field, value: Option<&Value>) -> bool {
     let Some(v) = value.filter(|x| !x.is_null()) else {
         return !field.required;
     };
@@ -236,40 +245,27 @@ fn effective<'a>(
     Ok(entries)
 }
 
-fn summarize(round: &Round, entries: &[&Submission]) -> Progress {
-    let selected: Option<BTreeSet<&str>> = match &round.roster {
+fn summarize(round: &Round, entries: &[&Submission]) -> Result<Progress, Error> {
+    let members = match &round.roster {
         Roster::Open => None,
-        Roster::Selected { members } => Some(members.iter().map(|m| m.id.as_str()).collect()),
+        Roster::Selected { members } => Some(members.as_slice()),
     };
-    // Entries are sorted by (arrival time, ID); the last effective record per
-    // person controls timeliness. Off-roster historical records remain exportable.
-    let mut latest = BTreeMap::new();
-    for entry in entries {
-        if selected
-            .as_ref()
-            .is_none_or(|s| s.contains(entry.person_id.as_str()))
-        {
-            latest.insert(entry.person_id.as_str(), entry.late);
-        }
-    }
-    let missing_members: Vec<_> = match &round.roster {
-        Roster::Open => vec![],
-        Roster::Selected { members } => members
-            .iter()
-            .filter(|m| !latest.contains_key(m.id.as_str()))
-            .cloned()
-            .collect(),
-    };
-    Progress {
-        counts: Counts {
-            total: selected.as_ref().map(BTreeSet::len),
-            submitted: latest.len(),
-            missing: selected.map(|_| missing_members.len()),
-            late: latest.values().filter(|b| **b).count(),
-            records: entries.len(),
-        },
+    let roster = members.map(|rows| rows.iter().map(|m| m.id.as_str()).collect::<Vec<_>>());
+    let receipts = entries.iter().map(|s| Receipt {
+        id: s.id.as_str(),
+        person: s.person_id.as_str(),
+        received_at_ms: s.received_at_ms,
+        late: s.late,
+    });
+    let Participation { counts, missing } = participation(roster.as_deref(), receipts)?;
+    let missing_members = missing
+        .into_iter()
+        .map(|i| members.unwrap_or_default()[i].clone())
+        .collect();
+    Ok(Progress {
+        counts,
         missing_members,
-    }
+    })
 }
 
 pub fn progress(
@@ -279,7 +275,7 @@ pub fn progress(
 ) -> Result<Progress, Error> {
     validate_collection(collection)?;
     let r = round(collection, round_id)?;
-    Ok(summarize(r, &effective(collection, r, records)?))
+    summarize(r, &effective(collection, r, records)?)
 }
 
 pub fn export(
@@ -295,7 +291,7 @@ pub fn export(
         collection_id: collection.id.clone(),
         round_id: r.id.clone(),
         fields: r.fields.as_deref().unwrap_or(&collection.fields).to_vec(),
-        progress: summarize(r, &entries),
+        progress: summarize(r, &entries)?,
         records: entries.into_iter().cloned().collect(),
     })
 }

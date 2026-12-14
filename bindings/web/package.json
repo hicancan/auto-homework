@@ -1,0 +1,13 @@
+{
+  "name": "colligo",
+  "version": "0.1.0",
+  "description": "Deterministic collection rules and host-controlled command dispatch",
+  "license": "AGPL-3.0-only",
+  "repository": "github:hicancan/colligo",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.mjs" },
+    "./commands": { "types": "./commands.d.ts", "default": "./commands.mjs" }
+  }
+}

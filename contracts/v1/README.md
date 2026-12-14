@@ -6,10 +6,8 @@ who is missing, when a round closes, or how to normalize a submission.
 
 ## Command boundary
 
-`commands.json` is the command table fragment for PLATFORM-001. Mount its
-`namespace` then each `path`; for example `studev colligo collection progress`.
-This is a proposed mount, not a change to an existing StuDev CLI. Take the
-command arguments as JSON; insert the table's `name` (do not allow arguments to
+Mount each `path` from `commands.json` under the table’s `namespace`.
+Read the command arguments as JSON; insert the table's `name` (do not allow arguments to
 override it) and send `{"version":1,"command":{...}}`. Return the terminal
 envelope unchanged. No implicit date parsing, deduplication, identity, email
 address, filenames or network URLs are accepted from the shell as proof of

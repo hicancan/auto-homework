@@ -3,6 +3,8 @@
 //! final object references and a trusted request-arrival time in UTC epoch ms.
 #![forbid(unsafe_code)]
 mod model;
+mod participation;
 mod rules;
 pub use model::*;
+pub use participation::*;
 pub use rules::*;

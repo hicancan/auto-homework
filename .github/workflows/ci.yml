@@ -1,0 +1,32 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: cargo fmt --all -- --check
+      - run: cargo test --locked --workspace
+      - name: Install matching WebAssembly tools
+        run: |
+          version=$(awk '/^name = "wasm-bindgen"$/{getline; print $3}' Cargo.lock | tr -d '"')
+          cargo install wasm-bindgen-cli --locked --version "$version"
+          npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund binaryen@129.0.0
+          echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: node bindings/package.mjs
+      - run: node --test tests/interop/web.test.mjs
+      - run: npm pack ./target/package --pack-destination target

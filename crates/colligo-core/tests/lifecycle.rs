@@ -454,3 +454,24 @@ fn lifecycle_controls_new_writes_but_preserves_progress_and_exports() {
         Err(Error::InvalidSchema)
     );
 }
+
+#[test]
+fn projection_needs_no_personal_or_answer_fields() {
+    let c = collection();
+    let records = vec![
+        rec(&c, "x", "b", 101),
+        rec(&c, "y", "a", 90),
+        rec(&c, "z", "a", 95),
+    ];
+    let receipts = records.iter().rev().map(|s| Receipt {
+        id: s.id.as_str(),
+        person: s.person_id.as_str(),
+        received_at_ms: s.received_at_ms,
+        late: s.late,
+    });
+    let result = participation(Some(&["b", "a", "c"]), receipts).unwrap();
+    let full = progress(&c, "first", &records).unwrap();
+    assert_eq!(full.counts, result.counts);
+    assert_eq!(full.missing_members, [member("c")]);
+    assert_eq!(result.missing, [2]);
+}
