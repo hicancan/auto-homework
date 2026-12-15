@@ -1,5 +1,5 @@
 // Served from the checkout root over a loopback HTTP server, not file://.
-import init, * as wasm from "../../target/interop/web/colligo_bindings.js";
+import init, * as wasm from "../../target/interop/web/collect_kit_bindings.js";
 import {dispatch} from "../../bindings/dispatch.mjs";
 export async function run(){
   await init();

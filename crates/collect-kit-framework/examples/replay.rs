@@ -1,5 +1,5 @@
 //! Print the full effect/reply transcript for comparison with other adapters.
-use colligo_framework::Session;
+use collect_kit_framework::Session;
 use serde_json::{json, Value};
 use std::io::{self, Read};
 fn main() {

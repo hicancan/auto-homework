@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/colligo-core", "crates/colligo-framework", "crates/colligo-bindings"]
+members = ["crates/collect-kit-core", "crates/collect-kit-framework", "crates/collect-kit-bindings"]
 resolver = "2"
 
 [profile.release]

@@ -1,19 +1,19 @@
 [package]
-name = "colligo-bindings"
-version = "0.1.0"
+name = "collect-kit-bindings"
+version = "0.2.0"
 edition = "2021"
 license = "AGPL-3.0-only"
-description = "WASM and UniFFI entry points for the shared Colligo command contract"
+description = "WASM and UniFFI entry points for the shared Collect Kit command contract"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-colligo-framework = { path = "../colligo-framework", optional = true }
+collect-kit-framework = { path = "../collect-kit-framework", optional = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2"
-colligo-core = { path = "../colligo-core" }
+collect-kit-core = { path = "../collect-kit-core" }
 serde_json = "1"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
@@ -21,10 +21,10 @@ uniffi = "0.31"
 
 [features]
 default = ["commands"]
-commands = ["dep:colligo-framework"]
+commands = ["dep:collect-kit-framework"]
 binding-generator = ["uniffi/cli"]
 
 [[bin]]
-name = "colligo-bindgen"
+name = "collect-kit-bindgen"
 path = "src/bin/bindgen.rs"
 required-features = ["binding-generator"]

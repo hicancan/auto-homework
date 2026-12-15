@@ -3,7 +3,7 @@
 mod rules;
 
 #[cfg(feature = "commands")]
-use colligo_framework::{Session, COMMANDS};
+use collect_kit_framework::{Session, COMMANDS};
 
 #[cfg(all(target_arch = "wasm32", feature = "commands"))]
 mod web {

@@ -1,7 +1,7 @@
 //! A native host implements ports, never the sequence of a collection operation.
 //! Browser, edge and mobile hosts can await an effect and resume this same session.
 #![forbid(unsafe_code)]
-use colligo_core as core;
+use collect_kit_core as core;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;

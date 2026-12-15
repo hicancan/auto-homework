@@ -1,4 +1,4 @@
-use colligo_core::*;
+use collect_kit_core::*;
 use serde_json::{json, Value};
 fn member(id: &str) -> Member {
     Member {

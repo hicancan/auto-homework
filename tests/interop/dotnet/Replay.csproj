@@ -6,6 +6,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(GeneratedBinding)" Link="colligo_bindings.cs" />
+    <Compile Include="$(GeneratedBinding)" Link="collect_kit_bindings.cs" />
   </ItemGroup>
 </Project>

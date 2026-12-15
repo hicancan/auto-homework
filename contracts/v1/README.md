@@ -1,11 +1,12 @@
-# Colligo contract v1
+# Collect Kit contract v1
 
 The CLI, WASM and UniFFI consume the **same** UTF-8 JSON. The interpreter is
-in `colligo-framework`; hosts authenticate and perform effects, never decide
+in `collect-kit-framework`; hosts authenticate and perform effects, never decide
 who is missing, when a round closes, or how to normalize a submission.
 
 ## Command boundary
 
+The v1 wire namespace is `colligo`. Use it as specified in the command table, independently of the package name.
 Mount each `path` from `commands.json` under the table’s `namespace`.
 Read the command arguments as JSON; insert the table's `name` (do not allow arguments to
 override it) and send `{"version":1,"command":{...}}`. Return the terminal
@@ -24,7 +25,7 @@ authority. Changes requiring different semantics get another contract version.
 
 Example: `{"version":1,"command":{"name":"collection.progress","organizationId":"club","collectionId":"lab","roundId":"weekly"}}`.
 All record field names, answer types and times use the serde DTOs in
-`crates/colligo-core/src/model.rs`. UTC epoch milliseconds are integers; JS
+`crates/collect-kit-core/src/model.rs`. UTC epoch milliseconds are integers; JS
 hosts must use safe integers. IDs and revisions are opaque strings. Unknown
 command fields are rejected: a participant cannot choose their identity or
 request arrival time.
@@ -82,7 +83,7 @@ record-store writes, reconcile by the scoped submission ID before retrying.
 
 ## Reproduce the boundary
 
-`cargo test -p colligo-framework` uses `tests/interop/lifecycle.json`, including
+`cargo test -p collect-kit-framework` uses `tests/interop/lifecycle.json`, including
 all commands, all ports, authorization/tenant rejection, attachment verification
 against round-specific fields, stale revision, strict deadline, and mail failure.
 `tests/interop/run.sh --browser` executes the **same fixtures** through native

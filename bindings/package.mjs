@@ -13,9 +13,9 @@ copyFileSync('bindings/dispatch.mjs', out + '/dispatch.mjs');
 
 for (const name of ['rules', 'machine']) {
   const options = name === 'rules' ? ['--no-default-features'] : [];
-  run('cargo', 'build', '--locked', '--release', '--target', target, '-p', 'colligo-bindings', ...options);
+  run('cargo', 'build', '--locked', '--release', '--target', target, '-p', 'collect-kit-bindings', ...options);
   run('wasm-bindgen', '--target', 'web', '--omit-default-module-path', '--out-dir', 'target/web',
-    '--out-name', name, 'target/' + target + '/release/colligo_bindings.wasm');
+    '--out-name', name, 'target/' + target + '/release/collect_kit_bindings.wasm');
   const source = 'target/web/' + name;
   run('wasm-opt', '-Oz', '--strip-debug', source + '_bg.wasm', '-o', source + '.wasm');
   const bytes = readFileSync(source + '.wasm').toString('base64');

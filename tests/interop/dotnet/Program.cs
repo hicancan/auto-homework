@@ -1,5 +1,5 @@
 using System.Text.Json.Nodes;
-using uniffi.colligo_bindings;
+using uniffi.collect_kit_bindings;
 
 // Replay the very same JSON and inspect the full result using verify.py.
 // This goes through the generated C# bindings and a real native library.

@@ -1,5 +1,5 @@
 //! Projections for hosts that already own an authenticated record store.
-use colligo_core::{
+use collect_kit_core::{
     accepts_at, answer_valid, deadline_reached, participation, Field, Policy, Receipt, Status,
 };
 use serde_json::Value;

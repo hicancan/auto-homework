@@ -1,7 +1,7 @@
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
-import uniffi.colligo_bindings.Operation
+import uniffi.collect_kit_bindings.Operation
 
 // Desktop JVM executes the same generated UniFFI Kotlin used by Android.
 // This is not an Android emulator or an application installation.

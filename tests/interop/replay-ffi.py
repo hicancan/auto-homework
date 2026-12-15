@@ -1,7 +1,7 @@
 """Use generated UniFFI bindings (and an actual shared library), not a Rust mock."""
 import json
 import sys
-from colligo_bindings import Operation
+from collect_kit_bindings import Operation
 
 out = []
 for case in json.load(open(sys.argv[1], encoding="utf-8")):

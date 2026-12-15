@@ -1,0 +1,11 @@
+[package]
+name = "collect-kit-framework"
+version = "0.2.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+description = "Portable effect interpreter for the Collect Kit collection lifecycle"
+
+[dependencies]
+collect-kit-core = { path = "../collect-kit-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

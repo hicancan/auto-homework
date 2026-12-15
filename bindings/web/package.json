@@ -1,9 +1,9 @@
 {
-  "name": "colligo",
-  "version": "0.1.0",
+  "name": "collect-kit",
+  "version": "0.2.0",
   "description": "Deterministic collection rules and host-controlled command dispatch",
   "license": "AGPL-3.0-only",
-  "repository": "github:hicancan/colligo",
+  "repository": "github:hicancan/collect-kit",
   "type": "module",
   "sideEffects": false,
   "exports": {
